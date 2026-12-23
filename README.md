@@ -17,3 +17,13 @@ Run this check on ubuntu-control after you set up SSH keys for the ubuntu accoun
     ansible -i inventory.ini all -m ping
 
 The ping module checks that Ansible can run Python on each host. It does not test the application.
+
+## Lab checks
+
+Keep ansible.cfg and inventory.ini in the same directory. Run Ansible from there. The SSH key on the two target VMs accepts connections from 192.168.56.10 only. It cannot open an interactive terminal, so Ansible runs without a TTY.
+
+All three hosts returned pong during the first lab check. From Windows, the command below returned 200 for the default Nginx page.
+
+    curl.exe -s -o NUL -w "%{http_code}" http://192.168.56.30/
+
+This check confirms that Nginx is reachable. It does not verify a deployment.
