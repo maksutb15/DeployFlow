@@ -1,0 +1,15 @@
+*.vdi
+*.img
+*.iso
+*.pem
+*.key
+.env
+.env.*
+*.tfstate*
+.terraform/
+*.tfvars
+*.log
+__pycache__/
+secrets/
+labkey*
+known_hosts
