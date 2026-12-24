@@ -1,0 +1,18 @@
+[Unit]
+Description=DeployFlow Jenkins agent
+After=network-online.target df-docker.service docker.service
+Wants=df-docker.service
+[Service]
+User=dfbuilder
+Group=dfbuilder
+WorkingDirectory=/home/dfbuilder/agent
+Environment=DOCKER_HOST=unix:///run/dfdocker/docker.sock
+Environment=XDG_RUNTIME_DIR=/run/dfdocker
+LoadCredential=secret:/opt/df-agent/secret
+ExecStart=/usr/bin/java -Xmx256m -jar /opt/df-agent/agent.jar -url http://192.168.56.20:8080/ -name df-docker-agent -secret @%d/secret -webSocket -workDir /home/dfbuilder/agent
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=multi-user.target

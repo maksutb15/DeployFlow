@@ -13,3 +13,15 @@ __pycache__/
 secrets/
 labkey*
 known_hosts
+
+*.pub
+*.pfx
+*.tar
+*.bundle
+*.vbox*
+*.plan
+*.tfplan
+*.tfvars.json
+*.zip
+*.pyc
+.venv/

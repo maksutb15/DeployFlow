@@ -1,0 +1,25 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Check Environment') {
+            steps {
+                sh 'hostname'
+                sh 'whoami'
+                sh 'git --version'
+            }
+        }
+
+        stage('Check Gitea') {
+            steps {
+                sh 'git ls-remote http://gitea:3000/developer/deployflow.git'
+            }
+        }
+
+        stage('Check Network') {
+            steps {
+                sh 'curl -fsS http://192.168.56.30/ > /dev/null'
+            }
+        }
+    }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Limit incoming access to Docker published Gitea and Jenkins ports
+After=ufw.service nftables.service
+Before=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/df-web-guard.nft
+ExecStop=/usr/sbin/nft delete table inet df_web_guard
+[Install]
+WantedBy=multi-user.target

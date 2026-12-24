@@ -1,0 +1,16 @@
+[Unit]
+Description=DeployFlow rootless Docker
+After=network-online.target
+[Service]
+User=dfbuilder
+Group=dfbuilder
+Environment=XDG_RUNTIME_DIR=/run/dfdocker
+Environment=HOME=/home/dfbuilder
+RuntimeDirectory=dfdocker
+RuntimeDirectoryMode=0700
+ExecStart=/opt/df-agent/dockerd-rootless.sh --storage-driver=fuse-overlayfs --host=unix:///run/dfdocker/docker.sock
+Restart=on-failure
+RestartSec=10
+Delegate=yes
+[Install]
+WantedBy=multi-user.target

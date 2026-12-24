@@ -1,0 +1,7 @@
+table inet df_web_guard {
+ chain before_docker {
+  type filter hook prerouting priority -110; policy accept;
+  iifname "enp0s8" ip daddr 192.168.56.20 tcp dport { 3000, 8080 } ip saddr { 192.168.56.1, 192.168.56.10 } counter accept
+  iifname { "enp0s3", "enp0s8" } ip daddr 192.168.56.20 tcp dport { 3000, 8080 } counter drop
+ }
+}
