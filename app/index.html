@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeployFlow · Release check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#16273a;font:17px system-ui}
+main{width:min(92%,680px);margin:10vh auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:24px}
+strong{font-size:24px;letter-spacing:-1px}
+small{font:13px monospace;color:#4b6077}
+section{background:white;border:1px solid #dce1ea;border-radius:20px;padding:clamp(22px,6vw,48px)}
+h1{font-size:clamp(45px,9vw,74px);letter-spacing:-.06em;margin:12px 0 36px}
+footer{border-top:1px solid #dce1ea;padding-top:24px}
+button{font:inherit;background:#224dde;color:white;padding:12px 18px;border:0;border-radius:9px;cursor:pointer}
+output{font-weight:600}
+a{display:inline-block;color:#224dde;margin:20px 0}
+</style>
+<main>
+<header><strong>DeployFlow</strong><small>LOCAL PRACTICE</small></header>
+<section>
+<small>CURRENT RELEASE</small>
+<h1>Version <span id="version">{{version}}</span></h1>
+<footer><output id="result" aria-live="polite">Checking…</output>
+<button onclick="check()">Check again</button></footer>
+</section>
+<a href="/health">View health data ↗</a>
+</main>
+<script>
+async function check(){
+  const result = document.querySelector('#result')
+  result.textContent = 'Checking…'
+  try {
+    const response = await fetch('/health', {signal: AbortSignal.timeout(4000)})
+    if (!response.ok) throw Error()
+    const data = await response.json()
+    const match = data.version === document.querySelector('#version').textContent
+    result.textContent = data.status !== 'ok' ? 'Health check failed' :
+      match ? 'Server online · Versions match' : 'Version changed · Reload the page'
+    result.style.color = match && data.status === 'ok' ? '#087555' : '#a14813'
+  } catch {
+    result.textContent = 'Health check failed'
+    result.style.color = '#b32727'
+  }
+}
+check()
+</script>
+</html>
