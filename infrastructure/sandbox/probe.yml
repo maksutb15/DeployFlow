@@ -1,0 +1,24 @@
+---
+- name: Offline Ubuntu readiness check only
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    - name: Verify the Ansible Python runtime
+      ansible.builtin.ping:
+    - name: Check the isolated guest
+      ansible.builtin.command: hostname
+      register: guest
+      changed_when: false
+      failed_when: guest.stdout != 'df-tofu-sandbox'
+    - name: Check base image packages before configuration
+      ansible.builtin.shell: |
+        for tool in nginx docker git java sshd ufw; do
+          if command -v "$tool" >/dev/null; then echo "$tool present"; else echo "$tool absent"; fi
+        done
+      register: baseline
+      changed_when: false
+    - ansible.builtin.debug:
+        var: baseline.stdout_lines

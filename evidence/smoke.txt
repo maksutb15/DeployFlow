@@ -1,0 +1,15 @@
+DeployFlow | Live smoke tests | 2026-12-24 05:33:26
+Checks existing services and build history. No new build, provisioning or deployment.
+[PASS] VirtualBox  3 VMs running
+[PASS] SSH + UFW .10  ubuntu-control, UFW active
+[PASS] SSH + UFW .20  ubuntu-cicd, UFW active
+[PASS] SSH + UFW .30  ubuntu-production, UFW active
+[PASS] Ansible  3 hosts returned pong
+[PASS] Gitea repository  main contains 3 application files
+[PASS] Jenkins login  HTTP 200
+[PASS] Jenkins agent and latest build  df-docker-agent online, Agent-Build-Check #2 SUCCESS
+[PASS] CI services and Git access  fcf6033 Jenkins can reach Gitea and production
+[PASS] Production container and Nginx  deployflow-practice:fcf6033 running, localhost only
+[PASS] Production website  HTTP 200, DeployFlow 1.0
+[PASS] Production /health  HTTP 200, status ok, version 1.0
+Result: 12 passed, 0 failed

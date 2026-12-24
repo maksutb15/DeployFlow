@@ -1,0 +1,19 @@
+terraform_data.sandbox_vm: Creating...
+terraform_data.sandbox_vm: Provisioning with 'local-exec'...
+terraform_data.sandbox_vm (local-exec): Executing: ["powershell.exe" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "RemoteSigned" "-File" "./create-test.ps1"]
+terraform_data.sandbox_vm (local-exec): Virtual machine 'df-tofu-sandbox' is created and registered.
+terraform_data.sandbox_vm (local-exec): UUID: 3c94c42d-9fd5-4bdb-a4c1-8d3d301584cf
+terraform_data.sandbox_vm (local-exec): Settings file: '%USERPROFILE%\AppData\Local\LinuxExamLab\tofu-vbox-test\df-tofu-sandbox\df-tofu-sandbox.vbox'
+terraform_data.sandbox_vm (local-exec): 0%...
+terraform_data.sandbox_vm (local-exec): 10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+terraform_data.sandbox_vm (local-exec): Clone medium created in format 'VDI'. UUID: 9df7022d-ee2d-412b-b871-03674028b5ac
+terraform_data.sandbox_vm: Creation complete after 5s [id=1288f945-f59e-78eb-61b4-e281b67ddb81]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+test_vm = {
+  "name" = "df-tofu-sandbox"
+  "uuid" = "3c94c42d-9fd5-4bdb-a4c1-8d3d301584cf"
+}

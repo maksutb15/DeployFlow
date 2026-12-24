@@ -1,0 +1,106 @@
+---
+# AI-assisted lab exercise. Inspects a deployed system, without provisioning it.
+- name: Verify the existing DeployFlow lab
+  hosts: all
+  gather_facts: false
+  vars:
+    expected_version: "1.0"
+    addresses:
+      ubuntu-control: 192.168.56.10
+      ubuntu-cicd: 192.168.56.20
+      ubuntu-production: 192.168.56.30
+    units:
+      ubuntu-control: [ssh, ufw]
+      ubuntu-cicd: [ssh, ufw, docker, df-agent, df-docker, df-web-guard]
+      ubuntu-production: [ssh, ufw, docker, nginx]
+  tasks:
+    - name: Require all three inventory hosts
+      ansible.builtin.assert:
+        that: (ansible_play_hosts_all | sort) == (addresses.keys() | list | sort)
+      run_once: true
+
+    - name: Verify hostname and host-only address
+      ansible.builtin.shell: |
+        set -e
+        test "$(hostname)" = "{{ inventory_hostname }}"
+        ip -4 -o addr show enp0s8 | grep -F 'inet {{ addresses[inventory_hostname] }}/24 '
+      changed_when: false
+      check_mode: false
+
+    - name: Check active services and boot settings
+      ansible.builtin.shell: |
+        set -e
+        for unit in {{ units[inventory_hostname] | join(' ') }}; do
+          echo "$unit"
+          systemctl is-active "$unit"
+          if [ "$unit" = ssh ] && ! systemctl is-enabled --quiet ssh.service; then
+            systemctl is-active ssh.socket
+            systemctl is-enabled ssh.socket
+            systemctl show ssh.service -p TriggeredBy | grep -w ssh.socket
+          else
+            systemctl is-enabled "$unit"
+          fi
+        done
+      changed_when: false
+      check_mode: false
+
+    - name: Verify firewall status and SSH authentication settings
+      become: true
+      ansible.builtin.shell: |
+        set -e
+        LC_ALL=C ufw status verbose | grep -F 'Status: active'
+        sshd -T | grep -Fx 'passwordauthentication no'
+        sshd -T | grep -Fx 'pubkeyauthentication yes'
+      changed_when: false
+      check_mode: false
+
+    - name: Verify Jenkins and Gitea containers and access to main
+      when: inventory_hostname in groups['build']
+      become: true
+      ansible.builtin.shell: |
+        set -e
+        nft list table inet df_web_guard >/dev/null
+        docker ps --format '{% raw %}{{.Names}}{% endraw %}' | grep -Fx gitea
+        docker ps --format '{% raw %}{{.Names}}{% endraw %}' | grep -Fx jenkins
+        docker exec jenkins git ls-remote --exit-code http://gitea:3000/developer/deployflow.git refs/heads/main
+      changed_when: false
+      check_mode: false
+
+    - name: Verify Nginx configuration and local container port
+      when: inventory_hostname in groups['production']
+      become: true
+      ansible.builtin.shell: |
+        set -e
+        nginx -t
+        docker port deployflow 8765/tcp | grep -Fx '127.0.0.1:8765'
+        docker inspect -f '{% raw %}{{.HostConfig.RestartPolicy.Name}}{% endraw %}' deployflow | grep -Fx unless-stopped
+      changed_when: false
+      check_mode: false
+
+    - name: Verify HTTP access to CI services from control
+      when: inventory_hostname in groups['control']
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        status_code: 200
+        use_proxy: false
+        timeout: 12
+      loop:
+        - http://192.168.56.20:3000/developer/deployflow
+        - http://192.168.56.20:8080/login
+      check_mode: false
+
+    - name: Check production health from each host
+      ansible.builtin.uri:
+        url: http://192.168.56.30/health
+        status_code: 200
+        use_proxy: false
+        timeout: 12
+      register: health
+      check_mode: false
+
+    - name: Require the expected release and healthy status
+      ansible.builtin.assert:
+        that:
+          - health.json.status == 'ok'
+          - health.json.version == expected_version
+        success_msg: "Production returned HTTP 200 and version {{ expected_version }}"

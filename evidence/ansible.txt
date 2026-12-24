@@ -1,0 +1,80 @@
+Wed Dec 23 22:00:46 UTC 2026
+f09e002e672d036d10689eb01c80963c9af00195e0da9454e2085903bd9341ca  /home/ubuntu/lab-audit/check.FPPshvne/verify.yml
+
+playbook: /home/ubuntu/lab-audit/check.FPPshvne/verify.yml
+
+playbook: /home/ubuntu/lab-audit/check.FPPshvne/verify.yml
+
+  play #1 (all): Verify the existing DeployFlow lab	TAGS: []
+    pattern: ['all']
+    hosts (3):
+      ubuntu-cicd
+      ubuntu-control
+      ubuntu-production
+
+PLAY [Verify the existing DeployFlow lab] **************************************
+
+TASK [Require all three inventory hosts] ***************************************
+ok: [ubuntu-control] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Verify hostname and host-only address] ***********************************
+ok: [ubuntu-production]
+ok: [ubuntu-cicd]
+ok: [ubuntu-control]
+
+TASK [Check active services and boot settings] *********************************
+ok: [ubuntu-production]
+ok: [ubuntu-cicd]
+ok: [ubuntu-control]
+
+TASK [Verify firewall status and SSH authentication settings] ******************
+ok: [ubuntu-production]
+ok: [ubuntu-cicd]
+ok: [ubuntu-control]
+
+TASK [Verify Jenkins and Gitea containers and access to main] ******************
+skipping: [ubuntu-control]
+skipping: [ubuntu-production]
+ok: [ubuntu-cicd]
+
+TASK [Verify Nginx configuration and local container port] *********************
+skipping: [ubuntu-control]
+skipping: [ubuntu-cicd]
+ok: [ubuntu-production]
+
+TASK [Verify HTTP access to CI services from control] **************************
+skipping: [ubuntu-cicd] => (item=http://192.168.56.20:3000/developer/deployflow)
+skipping: [ubuntu-cicd] => (item=http://192.168.56.20:8080/login)
+skipping: [ubuntu-production] => (item=http://192.168.56.20:3000/developer/deployflow)
+skipping: [ubuntu-cicd]
+skipping: [ubuntu-production] => (item=http://192.168.56.20:8080/login)
+skipping: [ubuntu-production]
+ok: [ubuntu-control] => (item=http://192.168.56.20:3000/developer/deployflow)
+ok: [ubuntu-control] => (item=http://192.168.56.20:8080/login)
+
+TASK [Check production health from each host] **********************************
+ok: [ubuntu-control]
+ok: [ubuntu-production]
+ok: [ubuntu-cicd]
+
+TASK [Require the expected release and healthy status] *************************
+ok: [ubuntu-production] => {
+    "changed": false,
+    "msg": "Production returned HTTP 200 and version 1.0"
+}
+ok: [ubuntu-cicd] => {
+    "changed": false,
+    "msg": "Production returned HTTP 200 and version 1.0"
+}
+ok: [ubuntu-control] => {
+    "changed": false,
+    "msg": "Production returned HTTP 200 and version 1.0"
+}
+
+PLAY RECAP *********************************************************************
+ubuntu-cicd                : ok=6    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+ubuntu-control             : ok=7    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+ubuntu-production          : ok=6    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
